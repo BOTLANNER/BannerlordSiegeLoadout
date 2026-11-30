@@ -1,7 +1,7 @@
-﻿<Module>
+<Module>
   <Name value="Siege Loadout"/>
   <Id value="SiegeLoadout"/>
-  <Version value="v3.3.0"/>
+  <Version value="v3.3.1"/>
   <Url value="https://www.nexusmods.com/mountandblade2bannerlord/mods/4729" />
   <SingleplayerModule value="true"/>
   <MultiplayerModule value="false"/>
@@ -19,8 +19,8 @@
     <DependedModule Id="StoryMode" />
   </DependedModules>
   <DependedModuleMetadatas>
-    <DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" version="v2.2.12" />
-    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v4.7.11" />
+    <DependedModuleMetadata id="Bannerlord.UIExtenderEx" order="LoadBeforeThis" version="v3.0.3" />
+    <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" version="v5.13.1" />
     <DependedModuleMetadata id="Native" order="LoadBeforeThis" version="1.0.0.*" />
     <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="1.0.0.*" />
     <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="1.0.0.*" />
