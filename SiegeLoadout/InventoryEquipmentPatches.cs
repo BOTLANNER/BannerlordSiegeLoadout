@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -32,25 +32,41 @@ namespace SiegeLoadout
         static InventoryEquipmentPatches()
         {
             PartyEquipmentType = AccessTools.TypeByName("TaleWorlds.CampaignSystem.Inventory.InventoryLogic+PartyEquipment");
-            if (PartyEquipmentType != null)
+            if (PartyEquipmentType == null)
             {
-                CharacterEquipmentsProp = AccessTools.Property(PartyEquipmentType, "CharacterEquipments");
+                Debug.PrintError("Siege Loadout: PartyEquipment type not found; inventory integration disabled.", "InventoryEquipmentPatches..cctor");
+                return;
+            }
 
-                if (CharacterEquipmentsProp == null)
+            CharacterEquipmentsProp = AccessTools.Property(PartyEquipmentType, "CharacterEquipments");
+            if (CharacterEquipmentsProp == null)
+            {
+                Debug.PrintError("Siege Loadout: PartyEquipment.CharacterEquipments not found; inventory integration disabled.", "InventoryEquipmentPatches..cctor");
+                return;
+            }
+
+            // Patch each target independently. A single stale signature in a future game build must not
+            // throw out of the type initializer: that would poison every patch method in this class and
+            // crash the game the first time the inventory screen calls one of them.
+            TryPatchInternal("InitializeCopyFrom", nameof(InitializeCopyFrom));
+            TryPatchInternal("ResetEquipment", nameof(ResetEquipment));
+        }
+
+        private static void TryPatchInternal(string targetMethodName, string prefixMethodName)
+        {
+            try
+            {
+                var targetMethod = AccessTools.Method(PartyEquipmentType, targetMethodName);
+                if (targetMethod == null)
                 {
+                    Debug.PrintError($"Siege Loadout: PartyEquipment.{targetMethodName} not found; skipping patch.", "InventoryEquipmentPatches.TryPatchInternal");
                     return;
                 }
-
-                var InitializeCopyFromMethod = AccessTools.Method(PartyEquipmentType, nameof(InitializeCopyFrom));
-                if (InitializeCopyFromMethod != null)
-                {
-                    (Main.Harmony ??= new Harmony(Main.HarmonyDomain)).Patch(InitializeCopyFromMethod, prefix: new HarmonyMethod(typeof(InventoryEquipmentPatches), nameof(InitializeCopyFrom)));
-                }
-                var ResetEquipmentMethod = AccessTools.Method(PartyEquipmentType, nameof(ResetEquipment));
-                if (ResetEquipmentMethod != null)
-                {
-                    (Main.Harmony ??= new Harmony(Main.HarmonyDomain)).Patch(ResetEquipmentMethod, prefix: new HarmonyMethod(typeof(InventoryEquipmentPatches), nameof(ResetEquipment)));
-                }
+                (Main.Harmony ??= new Harmony(Main.HarmonyDomain)).Patch(targetMethod, prefix: new HarmonyMethod(typeof(InventoryEquipmentPatches), prefixMethodName));
+            }
+            catch (System.Exception e)
+            {
+                Debug.PrintError($"Siege Loadout: failed to patch PartyEquipment.{targetMethodName}: {e.Message}", e.StackTrace);
             }
         }
 
@@ -99,7 +115,7 @@ namespace SiegeLoadout
             return false;
         }
 
-        public static bool ResetEquipment(MobileParty ownerParty, ref object __instance)
+        public static bool ResetEquipment(ref object __instance)
         {
             var CharacterEquipments = GetCharacterEquipments(__instance);
             if (CharacterEquipments == null)

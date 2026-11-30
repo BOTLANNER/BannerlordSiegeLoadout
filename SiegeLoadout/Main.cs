@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 
@@ -62,7 +62,21 @@ namespace SiegeLoadout
                 {
                     patch.OnSubModuleLoad(Harmony);
                 }
-                Harmony.PatchAll();
+                foreach (var type in typeof(Main).Assembly.GetTypes())
+                {
+                    if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0)
+                    {
+                        continue;
+                    }
+                    try
+                    {
+                        Harmony.CreateClassProcessor(type).Patch();
+                    }
+                    catch (System.Exception e)
+                    {
+                        TaleWorlds.Library.Debug.PrintError($"Siege Loadout: failed to apply patches in {type.FullName}: {e.Message}", e.StackTrace);
+                    }
+                }
 
                 _extender = UIExtender.Create(HarmonyDomain);
                 _extender.Register(typeof(Main).Assembly);
